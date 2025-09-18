@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gobiernos de los estados de mexico - Permisos Vialides para Circular</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: bold;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #a0a0a0, #ffa500);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            width: 100%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #555;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .form-container {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .preview-container {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff8c00;
+            width: 100%;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        input:focus, select:focus {
+            border-color: #ff8c00;
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 140, 0, 0.5);
+        }
+        
+        button {
+            background: #ff8c00;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: background 0.3s;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background: #e67e00;
+        }
+        
+        #pdf-preview {
+            width: 250px;
+            height: 150px;
+            border: 2px dashed #333;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: linear-gradient(135deg, #d0d0d0, #ffb347);
+            font-family: 'Courier New', monospace;
+            font-size: 8px;
+            overflow: hidden;
+            line-height: 1.2;
+            transform: scale(1.8);
+            transform-origin: top center;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+        }
+        
+        .preview-title {
+            text-align: center;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            border-left: 4px solid #ff8c00;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            #pdf-preview {
+                transform: scale(1.2);
+                margin: 20px 0;
+            }
+        }
+        
+        .required {
+            color: #cc5500;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 24px;
+            margin-right: 10px;
+            color: #ff8c00;
+        }
+        
+        #qr-code {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .qr-upload {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .qr-upload-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Plataforma de Gobiernos de Mexico</h1>
+            <p class="subtitle">Complete el formulario para generar su permiso de circulación en formato PDF</p>
+        </header>
+        
+        <div class="content">
+            <div class="form-container">
+                <div class="logo">
+                    <span class="logo-icon">🚗</span>
+                    <h2>Datos del Vehículo</h2>
+                </div>
+                
+                <form id="vehicle-form">
+                    <div class="form-group">
+                        <label for="state">Estado <span class="required">*</span></label>
+                        <select id="state" required>
+                            <option value="">Seleccione un estado</option>
+                            <option value="Aguascalientes">Aguascalientes</option>
+                            <option value="Baja California">Baja California</option>
+                            <option value="Baja California Sur">Baja California Sur</option>
+                            <option value="Campeche">Campeche</option>
+                            <option value="Chiapas">Chiapas</option>
+                            <option value="Chihuahua">Chihuahua</option>
+                            <option value="Ciudad de México">Ciudad de México</option>
+                            <option value="Coahuila">Coahuila</option>
+                            <option value="Colima">Colima</option>
+                            <option value="Durango">Durango</option>
+                            <option value="Estado de México">Estado de México</option>
+                            <option value="Guanajuato">Guanajuato</option>
+                            <option value="Guerrero">Guerrero</option>
+                            <option value="Hidalgo">Hidalgo</option>
+                            <option value="Jalisco">Jalisco</option>
+                            <option value="Michoacán">Michoacán</option>
+                            <option value="Morelos">Morelos</option>
+                            <option value="Nayarit">Nayarit</option>
+                            <option value="Nuevo León">Nuevo León</option>
+                            <option value="Oaxaca">Oaxaca</option>
+                            <option value="Puebla">Puebla</option>
+                            <option value="Querétaro">Querétaro</option>
+                            <option value="Quintana Roo">Quintana Roo</option>
+                            <option value="San Luis Potosí">San Luis Potosí</option>
+                            <option value="Sinaloa">Sinaloa</option>
+                            <option value="Sonora">Sonora</option>
+                            <option value="Tabasco">Tabasco</option>
+                            <option value="Tamaulipas">Tamaulipas</option>
+                            <option value="Tlaxcala">Tlaxcala</option>
+                            <option value="Veracruz">Veracruz</option>
+                            <option value="Yucatán">Yucatán</option>
+                            <option value="Zacatecas">Zacatecas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="owner">Nombre del Propietario <span class="required">*</span></label>
+                        <input type="text" id="owner" required placeholder="Ej: Juan Pérez García">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="serial">Número de Serie <span class="required">*</span></label>
+                        <input type="text" id="serial" required placeholder="Ej: 1HGBH41JXMN109186">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="year">Año <span class="required">*</span></label>
+                        <input type="number" id="year" min="1900" max="2099" required placeholder="Ej: 2022">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="model">Modelo <span class="required">*</span></label>
+                        <input type="text" id="model" required placeholder="Ej: Corolla">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="brand">Marca <span class="required">*</span></label>
+                        <input type="text" id="brand" required placeholder="Ej: Toyota">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="color">Color <span class="required">*</span></label>
+                        <input type="text" id="color" required placeholder="Ej: Azul Marino">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="engine">Número de Motor <span class="required">*</span></label>
+                        <input type="text" id="engine" required placeholder="Ej: 2ZR1234567">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entry-date">Fecha de Ingreso <span class="required">*</span></label>
+                        <input type="date" id="entry-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expiry-date">Fecha de Vencimiento <span class="required">*</span></label>
+                        <input type="date" id="expiry-date" required>
+                    </div>
+                    
+                    <div class="form-group qr-upload">
+                        <label for="qr-upload" class="qr-upload-label">Subir Imagen QR (opcional)</label>
+                        <input type="file" id="qr-upload" accept="image/*">
+                        <p style="font-size: 12px; margin-top: 5px;">Si no sube una imagen, se generará un código QR automáticamente</p>
+                    </div>
+                    
+                    <button type="button" id="generate-pdf">Generar PDF</button>
+                </form>
+            </div>
+            
+            <div class="preview-container">
+                <h2>Vista Previa del Permiso</h2>
+                <p class="preview-title">Tamaño: 250x150 píxeles (formato horizontal)</p>
+                <div id="pdf-preview">
+                    Los datos ingresados aparecerán aquí...
+                </div>
+                <div id="qr-code"></div>
+                
+                <div class="instructions">
+                    <h3>Instrucciones:</h3>
+                    <ul>
+                        <li>Complete todos los campos del formulario</li>
+                        <li>Opcionalmente, suba una imagen QR personalizada</li>
+                        <li>Revise la vista previa de su permiso</li>
+                        <li>Haga clic en "Generar PDF" para descargar</li>
+                        <li>El PDF se generará en formato horizontal de 250x150 píxeles</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar jsPDF
+        const { jsPDF } = window.jspdf;
+        
+        // Obtener elementos del DOM
+        const form = document.getElementById('vehicle-form');
+        const generateBtn = document.getElementById('generate-pdf');
+        const preview = document.getElementById('pdf-preview');
+        const qrCodeElement = document.getElementById('qr-code');
+        const stateSelect = document.getElementById('state');
+        const qrUpload = document.getElementById('qr-upload');
+        
+        // Variables para almacenar la imagen QR
+        let customQRImage = null;
+        
+        // Establecer fecha actual como valor por defecto para fecha de ingreso
+        document.getElementById('entry-date').valueAsDate = new Date();
+        
+        // Establecer Veracruz como valor predeterminado
+        stateSelect.value = "Veracruz";
+        
+        // Manejar la subida de imagen QR
+        qrUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    customQRImage = event.target.result;
+                    // Actualizar vista previa
+                    updateQRPreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Generar folio aleatorio (3 letras + 3 números)
+        function generateFolio() {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const numbers = '0123456789';
+            let folio = '';
+            
+            // Generar 3 letras aleatorias
+            for (let i = 0; i < 3; i++) {
+                folio += letters.charAt(Math.floor(Math.random() * letters.length));
+            }
+            
+            // Generar 3 números aleatorios
+            for (let i = 0; i < 3; i++) {
+                folio += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            }
+            
+            return folio;
+        }
+        
+        // Generar código QR
+        function generateQRCode(text, element) {
+            // Limpiar contenedor previo
+            element.innerHTML = '';
+            
+            // Crear nuevo código QR (más grande)
+            new QRCode(element, {
+                text: text,
+                width: 100,  // Aumentado de 80 a 100
+                height: 100, // Aumentado de 80 a 100
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+        
+        // Actualizar vista previa del QR
+        function updateQRPreview() {
+            if (customQRImage) {
+                qrCodeElement.innerHTML = `<img src="${customQRImage}" style="width: 100px; height: 100px;" alt="QR personalizado">`;
+            } else {
+                const state = document.getElementById('state').value || '[Estado]';
+                const owner = document.getElementById('owner').value || '[Nombre del Propietario]';
+                const serial = document.getElementById('serial').value || '[Número de Serie]';
+                const brand = document.getElementById('brand').value || '[Marca]';
+                const model = document.getElementById('model').value || '[Modelo]';
+                
+                // Generar texto para el código QR
+                const qrText = `PERMISO:${generateFolio()}|PROP:${owner}|SERIE:${serial}|MARCA:${brand}|MODELO:${model}|ESTADO:${state}`;
+                
+                // Actualizar código QR
+                generateQRCode(qrText, qrCodeElement);
+            }
+        }
+        
+        // Función para actualizar la vista previa
+        function updatePreview() {
+            const state = document.getElementById('state').value || '[Estado]';
+            const owner = document.getElementById('owner').value || '[Nombre del Propietario]';
+            const serial = document.getElementById('serial').value || '[Número de Serie]';
+            const year = document.getElementById('year').value || '[Año]';
+            const model = document.getElementById('model').value || '[Modelo]';
+            const brand = document.getElementById('brand').value || '[Marca]';
+            const color = document.getElementById('color').value || '[Color]';
+            const engine = document.getElementById('engine').value || '[Número de Motor]';
+            const entryDate = document.getElementById('entry-date').value || '[Fecha de Ingreso]';
+            const expiryDate = document.getElementById('expiry-date').value || '[Fecha de Vencimiento]';
+            
+            // Formatear fechas para mostrar
+            const formattedEntryDate = entryDate !== '[Fecha de Ingreso]' ? 
+                formatDate(entryDate) : entryDate;
+            const formattedExpiryDate = expiryDate !== '[Fecha de Vencimiento]' ? 
+                formatDate(expiryDate) : expiryDate;
+            
+            // Generar folio
+            const folio = generateFolio();
+            
+            // Actualizar vista previa del QR
+            updateQRPreview();
+            
+            // Actualizar vista previa
+            preview.innerHTML = `
+                <div style="text-align: center; margin-bottom: 3px; font-size: 9px; font-weight: bold; color: #000;">PERMISO PARA EL ESTADO DE ${state.toUpperCase()}</div>
+                <div style="text-align: center; margin-bottom: 5px; font-size: 9px; font-weight: bold; color: #000;">PERMISO PROVISIONAL PARA CIRCULAR</div>
+                <div style="text-align: center; margin-bottom: 5px; font-size: 9px; font-weight: bold; color: #c00;">VÁLIDO POR 30 DÍAS</div>
+                <strong style="font-size: 8px;">FOLIO:</strong> <span style="color: #c00; font-size: 8px; font-weight: bold;">${folio}</span><br>
+                <strong style="font-size: 8px;">PROPIETARIO:</strong> <span style="font-size: 8px;">${owner}</span><br>
+                <strong style="font-size: 8px;">SERIE:</strong> <span style="font-size: 8px;">${serial}</span><br>
+                <strong style="font-size: 8px;">AÑO:</strong> <span style="font-size: 8px;">${year}</span> | <strong style="font-size: 8px;">MODELO:</strong> <span style="font-size: 8px;">${model}</span><br>
+                <strong style="font-size: 8px;">MARCA:</strong> <span style="font-size: 8px;">${brand}</span> | <strong style="font-size: 8px;">COLOR:</strong> <span style="color: #c00; font-size: 8px; font-weight: bold;">${color}</span><br>
+                <strong style="font-size: 8px;">MOTOR:</strong> <span style="font-size: 8px;">${engine}</span><br>
+                <strong style="font-size: 8px;">INGRESO:</strong> <span style="font-size: 8px;">${formattedEntryDate}</span><br>
+                <strong style="font-size: 8px;">VENCIMIENTO:</strong> <span style="font-size: 8px;">${formattedExpiryDate}</span>
+                <div style="text-align: center; margin-top: 5px; font-size: 7px; font-weight: bold; color: #000;">PERMISO PROVISIONAL VALIDO POR 30 DIAS</div>
+            `;
+        }
+        
+        // Función para formatear fecha (de YYYY-MM-DD a DD/MM/YYYY)
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES');
+        }
+        
+        // Escuchar cambios en los inputs para actualizar la vista previa
+        const inputs = form.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', updatePreview);
+        });
+        
+        // Generar PDF al hacer clic en el botón
+        generateBtn.addEventListener('click', function() {
+            // Validar formulario
+            let isValid = true;
+            inputs.forEach(input => {
+                if (input.id !== 'qr-upload' && !input.value) {
+                    isValid = false;
+                    input.style.borderColor = 'red';
+                } else {
+                    input.style.borderColor = '#ccc';
+                }
+            });
+            
+            if (!isValid) {
+                alert('Por favor, complete todos los campos obligatorios antes de generar el PDF.');
+                return;
+            }
+            
+            // Obtener valores del formulario
+            const state = document.getElementById('state').value;
+            const owner = document.getElementById('owner').value;
+            const serial = document.getElementById('serial').value;
+            const year = document.getElementById('year').value;
+            const model = document.getElementById('model').value;
+            const brand = document.getElementById('brand').value;
+            const color = document.getElementById('color').value;
+            const engine = document.getElementById('engine').value;
+            const entryDate = formatDate(document.getElementById('entry-date').value);
+            const expiryDate = formatDate(document.getElementById('expiry-date').value);
+            
+            // Generar folio
+            const folio = generateFolio();
+            
+            // Crear PDF en formato horizontal (apaisado) 250x150px
+            const pdf = new jsPDF({
+                orientation: 'landscape',
+                unit: 'px',
+                format: [250, 150]
+            });
+            
+            // Agregar fondo con color gris-naranja
+            pdf.setFillColor(208, 208, 208);
+            pdf.rect(0, 0, 250, 150, 'F');
+            
+            // Agregar borde
+            pdf.setDrawColor(100, 100, 100);
+            pdf.rect(5, 5, 240, 140);
+            
+            // Configurar fuente y tamaño - todo en negrita
+            pdf.setFontSize(10);
+            pdf.setFont(undefined, 'bold');
+            
+            // Títulos (más grandes y visibles)
+            pdf.setTextColor(0, 0, 0);
+            pdf.text(`PERMISO PARA EL ESTADO DE ${state.toUpperCase()}`, 125, 15, { align: 'center' });
+            pdf.text('PERMISO PROVISIONAL PARA CIRCULAR', 125, 22, { align: 'center' });
+            pdf.setTextColor(200, 0, 0);
+            pdf.text('VÁLIDO POR 30 DÍAS', 125, 29, { align: 'center' });
+            
+            // Línea separadora
+            pdf.setDrawColor(50, 50, 50);
+            pdf.line(15, 35, 235, 35);
+            
+            // Configurar fuente para el contenido (más grande)
+            pdf.setFontSize(8);
+            
+            // Folio (en rojo)
+            pdf.setTextColor(200, 0, 0);
+            pdf.text(`FOLIO: ${folio}`, 15, 45);
+            
+            // Resto del contenido (en negro)
+            pdf.setTextColor(0, 0, 0);
+            pdf.text(`PROPIETARIO: ${owner}`, 15, 53);
+            pdf.text(`SERIE: ${serial}`, 15, 61);
+            pdf.text(`AÑO: ${year}`, 15, 69);
+            pdf.text(`MODELO: ${model}`, 80, 69);
+            pdf.text(`MARCA: ${brand}`, 15, 77);
+            
+            // Color en rojo
+            pdf.setTextColor(200, 0, 0);
+            pdf.text(`COLOR: ${color}`, 80, 77);
+            
+            // Resto en negro
+            pdf.setTextColor(0, 0, 0);
+            pdf.text(`MOTOR: ${engine}`, 15, 85);
+            pdf.text(`INGRESO: ${entryDate}`, 15, 93);
+            pdf.text(`VENCIMIENTO: ${expiryDate}`, 15, 101);
+            
+            // Agregar código QR (imagen personalizada o generada) - MÁS GRANDE
+            if (customQRImage) {
+                // Usar la imagen QR subida por el usuario
+                pdf.addImage(customQRImage, 'PNG', 170, 35, 60, 60); // Aumentado de 40x40 a 60x60
+            } else {
+                // Generar texto para el código QR
+                const qrText = `PERMISO:${folio}|PROP:${owner}|SERIE:${serial}|MARCA:${brand}|MODELO:${model}|ESTADO:${state}`;
+                
+                // Generar código QR usando la librería
+                const qrCodeDiv = document.createElement('div');
+                new QRCode(qrCodeDiv, {
+                    text: qrText,
+                    width: 120,  // Aumentado de 80 a 120
+                    height: 120, // Aumentado de 80 a 120
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                
+                // Esperar a que se genere el QR
+                setTimeout(() => {
+                    const qrCanvas = qrCodeDiv.querySelector('canvas');
+                    if (qrCanvas) {
+                        const qrImage = qrCanvas.toDataURL('image/png');
+                        pdf.addImage(qrImage, 'PNG', 170, 35, 60, 60); // Aumentado de 40x40 a 60x60
+                    }
+                }, 100);
+            }
+            
+            // Texto inferior
+            pdf.setFontSize(7);
+            pdf.setTextColor(0, 0, 0);
+            pdf.text('PERMISO PROVISIONAL VALIDO POR 30 DIAS', 125, 135, { align: 'center' });
+            
+            // AGREGAR LEYENDA CON EL ESTADO SELECCIONADO
+            // Primero definimos el texto de la leyenda
+            const leyenda = `EL GOBIERNO DEL ESTADO DE ${state.toUpperCase()} Y LAS LEYES DE VALIDACION DE TRANSITO APRUEBAN LA SIGUIENTE LEY Y DOCUMENTACION DEL PERMISO PROVICIONAL VALIDO POR 30 DIAS.`;
+            
+            // Dividir el texto en líneas para que quepa en el documento
+            const splitText = pdf.splitTextToSize(leyenda, 230); // 230px de ancho
+            
+            // Agregar la leyenda con color rojo y borde negro
+            pdf.setFontSize(6);
+            pdf.setTextColor(255, 0, 0); // Color rojo
+            pdf.setDrawColor(0, 0, 0); // Borde negro
+            
+            // Calcular posición Y para la leyenda (debajo del contenido existente)
+            const leyendaY = 110;
+            
+            // Agregar fondo blanco para mejor legibilidad
+            pdf.setFillColor(255, 255, 255);
+            pdf.rect(10, leyendaY - 2, 230, 20, 'F');
+            
+            // Agregar borde
+            pdf.rect(10, leyendaY - 2, 230, 20);
+            
+            // Agregar el texto
+            pdf.text(splitText, 125, leyendaY + 3, { align: 'center' });
+            
+            // Guardar PDF
+            pdf.save(`permiso-circulacion-${serial}.pdf`);
+        });
+        
+        // Inicializar vista previa
+        updatePreview();
+    </script>
+</body>
+</html>
